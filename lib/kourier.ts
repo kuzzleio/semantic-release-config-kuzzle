@@ -1,3 +1,4 @@
+import { DependencyNote, getDependencyNotes } from "./dependency-notes";
 import { setKourierSendUrl } from "./kourier-send-url";
 import { releaseChannel } from "./release-channel";
 import {
@@ -27,6 +28,8 @@ export interface KourierReleaseEvent {
   repositoryUrl: string | null;
   notes: string;
   sections: ReleaseNoteSection[];
+  /** Kuzzle packages changed since the previous release, with their notes (`lib/dependency-notes.ts`). */
+  dependencies: DependencyNote[];
 }
 
 /**
@@ -49,6 +52,7 @@ export function buildReleaseEvent(
 
   return {
     channel: releaseChannel,
+    dependencies: getDependencyNotes(),
     gitTag: nextRelease.gitTag,
     notes,
     project: getPackageName(pluginConfig, context, repositoryUrl),
