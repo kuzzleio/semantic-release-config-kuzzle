@@ -95,6 +95,7 @@ describe("kourier success step", () => {
         authorization: "Bearer emitter-key",
         body: {
           channel: "develop",
+          dependencies: [],
           gitTag: "v2.60.0",
           notes,
           project: "kuzzle",
