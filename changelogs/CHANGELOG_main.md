@@ -1,3 +1,9 @@
+## [1.11.0](https://github.com/kuzzleio/semantic-release-config-kuzzle/compare/v1.10.0...v1.11.0) (2026-12-02)
+
+### Features
+
+* **dependency-notes:** append what the Kuzzle dependencies bring to the notes ([80c589e](https://github.com/kuzzleio/semantic-release-config-kuzzle/commit/80c589ef8449d55f52d0d90e210e731fc0ffcea6))
+
 ## [1.10.0](https://github.com/kuzzleio/semantic-release-config-kuzzle/compare/v1.9.0...v1.10.0) (2026-11-24)
 
 ### Features
