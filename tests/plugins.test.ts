@@ -156,6 +156,23 @@ describe("plugins", () => {
     expect(kourier).toBeLessThan(names.indexOf("semantic-release-slack-bot"));
   });
 
+  it("appends the dependency notes right after the generated notes when opted in", async () => {
+    const plugins = await loadPlugins();
+    expect(plugins).not.toContainEqual(
+      expect.stringMatching(/dependency-notes$/),
+    );
+
+    const names = (
+      await loadPlugins({ env: { SEMANTIC_RELEASE_DEPENDENCY_NOTES: "true" } })
+    ).map((p) => (Array.isArray(p) ? p[0] : p));
+    const notes = names.findIndex((n) =>
+      /[/\\]lib[/\\]dependency-notes$/.test(String(n)),
+    );
+
+    expect(names[notes - 1]).toBe("@semantic-release/release-notes-generator");
+    expect(names[notes + 1]).toBe("@semantic-release/changelog");
+  });
+
   it("publishes through the npm plugin when npm publishing is enabled without workspaces", async () => {
     const plugins = await loadPlugins({
       env: {

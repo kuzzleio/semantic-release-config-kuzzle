@@ -44,13 +44,24 @@ const plugins: PluginSpec[] = [
       config: conventionalCommitsPreset,
     },
   ],
-  [
-    "@semantic-release/changelog",
-    {
-      changelogFile: `changelogs/CHANGELOG_${releaseChannel}.md`,
-    },
-  ],
 ];
+
+/**
+ * Appends what the Kuzzle dependencies bring to the notes, before the
+ * changelog and the GitHub release are written from them
+ * (`lib/dependency-notes.ts`). Opt-in; reads the dependency releases with
+ * `SEMANTIC_RELEASE_DEPENDENCY_NOTES_TOKEN`, or `GITHUB_TOKEN` without it.
+ */
+if (process.env.SEMANTIC_RELEASE_DEPENDENCY_NOTES === "true") {
+  plugins.push(path.join(__dirname, "dependency-notes"));
+}
+
+plugins.push([
+  "@semantic-release/changelog",
+  {
+    changelogFile: `changelogs/CHANGELOG_${releaseChannel}.md`,
+  },
+]);
 
 if (process.env.GITHUB_TOKEN) {
   // Commenting on (and labelling) the issues and PRs of a release makes the
