@@ -295,6 +295,7 @@ describe("clientSections", () => {
         "### Bug Fixes",
         "",
         "* **ci:** publish scoped package to GitHub Packages ([a34581d](https://github.com/kuzzleio/kuzzle-plugin-workflows/commit/a34581d))",
+        "* **vite:** fix vite config due to upgrade ([e34581d](https://github.com/kuzzleio/kuzzle-plugin-workflows/commit/e34581d))",
         "* **build:** emit declarations ([b34581d](https://github.com/kuzzleio/kuzzle-plugin-workflows/commit/b34581d))",
         "",
         "### Performance Improvements",

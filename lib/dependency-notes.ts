@@ -41,7 +41,16 @@ const BREAKING_SECTION = /BREAKING CHANGES/;
  * Scopes of the dependency's own tooling: a `fix(ci)` changes nothing for
  * whoever installs the package.
  */
-const INTERNAL_SCOPES = new Set(["build", "ci", "release", "test", "tests"]);
+const INTERNAL_SCOPES = new Set([
+  "build",
+  "ci",
+  "deps-dev",
+  "lint",
+  "release",
+  "test",
+  "tests",
+  "vite",
+]);
 
 export const SECTION_TITLE = "Kuzzle dependencies";
 
