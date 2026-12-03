@@ -1,3 +1,9 @@
+## [1.11.1](https://github.com/kuzzleio/semantic-release-config-kuzzle/compare/v1.11.0...v1.11.1) (2026-12-03)
+
+### Bug Fixes
+
+* **dependency-notes:** list shared releases once and drop tooling scopes ([35bc021](https://github.com/kuzzleio/semantic-release-config-kuzzle/commit/35bc0212e481f353577c20761fb054ca27d20e66))
+
 ## [1.11.0](https://github.com/kuzzleio/semantic-release-config-kuzzle/compare/v1.10.0...v1.11.0) (2026-12-02)
 
 ### Features
