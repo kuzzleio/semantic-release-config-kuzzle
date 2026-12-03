@@ -37,6 +37,12 @@ const KEPT_SECTIONS: Record<string, string> = {
 };
 const BREAKING_SECTION = /BREAKING CHANGES/;
 
+/**
+ * Scopes of the dependency's own tooling: a `fix(ci)` changes nothing for
+ * whoever installs the package.
+ */
+const INTERNAL_SCOPES = new Set(["build", "ci", "release", "test", "tests"]);
+
 export const SECTION_TITLE = "Kuzzle dependencies";
 
 const TIMEOUT = 10_000;
@@ -248,11 +254,22 @@ export function selectReleases(
     .map(({ release }) => release);
 }
 
-/** Features, fixes, performance and breaking changes of a dependency release. */
+/**
+ * Features, fixes, performance and breaking changes of a dependency release,
+ * without the ones scoped to its own tooling.
+ */
 export function clientSections(body: string): ReleaseNoteSection[] {
-  return parseReleaseNotes(body).sections.filter(
-    ({ title }) => title in KEPT_SECTIONS || BREAKING_SECTION.test(title),
-  );
+  return parseReleaseNotes(body)
+    .sections.filter(
+      ({ title }) => title in KEPT_SECTIONS || BREAKING_SECTION.test(title),
+    )
+    .map((section) => ({
+      ...section,
+      items: section.items.filter(
+        ({ scope }) => !scope || !INTERNAL_SCOPES.has(scope.toLowerCase()),
+      ),
+    }))
+    .filter(({ items }) => items.length > 0);
 }
 
 /** `https://github.com/kuzzleio/kuzzle` → `kuzzleio/kuzzle`. */
@@ -388,17 +405,43 @@ export function renderDependencyNotes(notes: DependencyNote[]) {
     return "";
   }
 
-  const lines: string[] = [];
+  const lines = notes.map(renderSummary);
   const changes: string[] = [];
 
+  /*
+   * Packages of one repository (the backend and the frontend of IoT Platform)
+   * share their releases: each release is listed once, under the repository's
+   * name when several of its packages moved.
+   */
+  const groups = new Map<string, DependencyNote[]>();
   for (const note of notes) {
-    lines.push(renderSummary(note));
-    const slug = githubSlug(note.repositoryUrl);
+    const key = note.repositoryUrl ?? `package:${note.name}`;
+    groups.set(key, [...(groups.get(key) ?? []), note]);
+  }
 
-    for (const release of note.releases) {
+  for (const group of groups.values()) {
+    const slug = githubSlug(group[0].repositoryUrl);
+    const named = group.filter(({ releases }) => releases.length > 0);
+    const name =
+      named.length > 1 && slug
+        ? slug.split("/")[1]
+        : (named[0] ?? group[0]).name;
+    const releases = new Map<string, DependencyRelease>();
+
+    for (const note of group) {
+      for (const release of note.releases) {
+        if (!releases.has(release.version)) {
+          releases.set(release.version, release);
+        }
+      }
+    }
+
+    for (const release of [...releases.values()].sort((a, b) =>
+      semver.compare(a.version, b.version),
+    )) {
       for (const section of release.sections) {
         for (const item of section.items) {
-          changes.push(renderChange(note.name, release, section, item, slug));
+          changes.push(renderChange(name, release, section, item, slug));
         }
       }
     }
