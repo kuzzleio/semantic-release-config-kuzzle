@@ -1,3 +1,9 @@
+## [1.11.2](https://github.com/kuzzleio/semantic-release-config-kuzzle/compare/v1.11.1...v1.11.2) (2026-12-03)
+
+### Bug Fixes
+
+* **dependency-notes:** drop vite, lint and deps-dev scopes too ([2e6cdec](https://github.com/kuzzleio/semantic-release-config-kuzzle/commit/2e6cdec2c1e307d510a7d30b13530aee684c8bc4))
+
 ## [1.11.1](https://github.com/kuzzleio/semantic-release-config-kuzzle/compare/v1.11.0...v1.11.1) (2026-12-03)
 
 ### Bug Fixes
