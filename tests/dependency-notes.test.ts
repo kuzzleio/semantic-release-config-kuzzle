@@ -9,6 +9,7 @@ import {
   GitHubRelease,
   Lockfile,
   channelOf,
+  clientSections,
   diffLockfiles,
   generateNotes,
   getDependencyNotes,
@@ -220,6 +221,99 @@ describe("renderDependencyNotes", () => {
         "",
       ].join("\n"),
     );
+  });
+});
+
+describe("renderDependencyNotes, packages of one repository", () => {
+  const release = (version: string) => ({
+    publishedAt: null,
+    sections: [
+      {
+        items: [
+          {
+            commit: {
+              hash: "e768f1d",
+              url: "https://github.com/kuzzleio/iot-platform/commit/e768f1d",
+            },
+            references: [],
+            scope: "actions",
+            subject: "give encoders the metadata of the target device",
+          },
+        ],
+        title: "Features",
+      },
+    ],
+    url: `https://github.com/kuzzleio/iot-platform/releases/tag/v${version}`,
+    version,
+  });
+  const iot = (name: string) => ({
+    from: "4.0.0-4-dev.229",
+    location: `node_modules/${name}`,
+    name,
+    releases: [release("4.0.0-4-beta.7")],
+    repositoryUrl: "https://github.com/kuzzleio/iot-platform",
+    to: "4.0.0-4-beta.7",
+  });
+
+  it("lists a shared release once, under the repository name", () => {
+    const markdown = renderDependencyNotes([
+      iot("@kuzzleio/iot-platform-backend"),
+      iot("@kuzzleio/iot-platform-frontend"),
+    ]);
+
+    expect(markdown.match(/give encoders/g)).toHaveLength(1);
+    expect(markdown).toContain(
+      "* **iot-platform 4.0.0-4-beta.7:** feat(actions): give encoders",
+    );
+    expect(markdown).toContain(
+      "* **@kuzzleio/iot-platform-backend:** 4.0.0-4-dev.229 → 4.0.0-4-beta.7",
+    );
+    expect(markdown).toContain(
+      "* **@kuzzleio/iot-platform-frontend:** 4.0.0-4-dev.229 → 4.0.0-4-beta.7",
+    );
+  });
+
+  it("keeps the package name when only one package of the repository moved", () => {
+    expect(
+      renderDependencyNotes([iot("@kuzzleio/iot-platform-backend")]),
+    ).toContain(
+      "* **@kuzzleio/iot-platform-backend 4.0.0-4-beta.7:** feat(actions)",
+    );
+  });
+});
+
+describe("clientSections", () => {
+  it("drops the changes scoped to the dependency's own tooling", () => {
+    const sections = clientSections(
+      [
+        "## 1.9.0-beta.2",
+        "",
+        "### Features",
+        "",
+        "* **templating:** obj() in templates ([68af57b](https://github.com/kuzzleio/kuzzle-plugin-workflows/commit/68af57b))",
+        "",
+        "### Bug Fixes",
+        "",
+        "* **ci:** publish scoped package to GitHub Packages ([a34581d](https://github.com/kuzzleio/kuzzle-plugin-workflows/commit/a34581d))",
+        "* **build:** emit declarations ([b34581d](https://github.com/kuzzleio/kuzzle-plugin-workflows/commit/b34581d))",
+        "",
+        "### Performance Improvements",
+        "",
+        "* **engine:** cache the compiled templates ([c34581d](https://github.com/kuzzleio/kuzzle-plugin-workflows/commit/c34581d))",
+        "* **CI:** faster pipeline ([d34581d](https://github.com/kuzzleio/kuzzle-plugin-workflows/commit/d34581d))",
+        "",
+      ].join("\n"),
+    );
+
+    expect(
+      sections.map(({ items, title }) => [
+        title,
+        items.map(({ subject }) => subject),
+      ]),
+    ).toEqual([
+      ["Features", ["obj() in templates"]],
+      ["Performance Improvements", ["cache the compiled templates"]],
+    ]);
   });
 });
 
