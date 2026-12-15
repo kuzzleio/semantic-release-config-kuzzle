@@ -1,3 +1,9 @@
+## [1.12.0](https://github.com/kuzzleio/semantic-release-config-kuzzle/compare/v1.11.2...v1.12.0) (2026-12-15)
+
+### Features
+
+* **major-guard:** refuse a release outside the major of its branch ([a0162d1](https://github.com/kuzzleio/semantic-release-config-kuzzle/commit/a0162d1e913c4ef329c1ae3109592632cd48ad92)), closes [#32](https://github.com/kuzzleio/semantic-release-config-kuzzle/issues/32)
+
 ## [1.11.2](https://github.com/kuzzleio/semantic-release-config-kuzzle/compare/v1.11.1...v1.11.2) (2026-12-03)
 
 ### Bug Fixes
