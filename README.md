@@ -6,6 +6,7 @@ It provides:
 - sensible default branches
 - changelogs per release channel
 - a `minor` release for `chore(deps):` commits
+- a guard refusing a release outside the major of its branch (`4-stable` only publishes `4.y.z`)
 - optional GitHub/NPM/Slack integrations
 - workspace version bumping when using npm workspaces
 
@@ -63,7 +64,16 @@ Enable/disable features via environment variables:
 - `SEMANTIC_RELEASE_NPM_PUBLISH=true`: publish to npm; otherwise npm is configured with `npmPublish: false`
 - `SEMANTIC_RELEASE_SLACK_WEBHOOK`: send release notifications to Slack
 - `SEMANTIC_RELEASE_DEPENDENCY_NOTES=true`: append what the Kuzzle dependencies bring to the release notes (see below)
+- `SEMANTIC_RELEASE_MAJOR_GUARD=false`: turn off the major guard, which is on by default (see below)
 - `SEMANTIC_RELEASE_KOURIER_URL` and `SEMANTIC_RELEASE_KOURIER_TOKEN`: push the release to [Kourier](https://github.com/kuzzleio/kourier), which notifies the client organisations subscribed to the project and release channel. Both are organisation secrets on GitHub; a Kourier failure is logged and never fails the release. When the project delivers by hand, the Slack message gets a *Send to clients* button opening Kourier's send confirmation
+
+## Major guard
+
+A branch whose name starts with a major (`4-dev`, `4-beta`, `4-stable`…) only publishes versions of that major. semantic-release bounds neither the main release branch nor the prerelease branches by a range: without the guard, a breaking change merged in one of them would publish the next major (`5.0.0`, `5.0.0-4-dev.1`).
+
+The guard runs in the `verifyRelease` step, once the version is known and before anything is written, tagged or published. A version outside the major of the branch fails the release with `EMAJORMISMATCH`, which `@semantic-release/github` reports in its failure issue. To release the branch again, revert the breaking commit (`git revert`): semantic-release ignores a commit and its revert. A new major goes through its own `N-dev`, `N-beta` and `N-stable` branches.
+
+Branches without a major in their name (`main`, `develop`, `stable`, `1.x`…) are left to the `range` semantic-release gives them. Set `SEMANTIC_RELEASE_MAJOR_GUARD=false` to turn the guard off.
 
 ## Dependency notes
 

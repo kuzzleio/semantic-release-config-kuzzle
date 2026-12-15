@@ -1,0 +1,80 @@
+import semver from "semver";
+
+/**
+ * A release branch named after a major: `4-dev`, `4-beta`, `4-stable`…
+ */
+const BRANCH_MAJOR = /^(\d+)-/;
+
+/**
+ * The subset of the semantic-release `verifyRelease` context the guard reads.
+ */
+export interface MajorGuardContext {
+  branch: { name: string };
+  nextRelease: { version: string };
+  logger: { log: (...message: unknown[]) => void };
+}
+
+/**
+ * The shape of `@semantic-release/error`, which this package does not depend
+ * on: semantic-release reports such an error by its code and details, and
+ * hands it to the `fail` step of the plugins (the GitHub failure issue).
+ */
+export class MajorMismatchError extends Error {
+  readonly code = "EMAJORMISMATCH";
+
+  readonly semanticRelease = true;
+
+  readonly details: string;
+
+  constructor(branch: string, version: string, expected: number) {
+    super(
+      `The release ${version} cannot be published from the branch ${branch}, which only publishes ${expected}.y.z versions.`,
+    );
+    this.name = "SemanticReleaseError";
+
+    const next = expected + 1;
+    this.details = [
+      `The commits since the last release contain a breaking change, which bumps the major to ${semver.major(version)}.`,
+      "",
+      `A new major goes through its own branches (\`${next}-dev\`, \`${next}-beta\`, \`${next}-stable\`).`,
+      `To release ${branch} again, revert the breaking commit (\`git revert\`) or reword it without the breaking change marker.`,
+    ].join("\n");
+  }
+}
+
+/**
+ * The major a branch is bound to by its name, or `null` for a branch without
+ * one (`main`, `develop`, `stable`…).
+ */
+export function getBranchMajor(branchName: string): number | null {
+  const match = BRANCH_MAJOR.exec(branchName);
+
+  return match ? Number(match[1]) : null;
+}
+
+/**
+ * `verifyRelease` step: refuses a release whose major differs from the one in
+ * the branch name. semantic-release bounds neither the main release branch
+ * nor the prerelease branches by a range, so a breaking change merged in
+ * `4-dev`, `4-beta` or `4-stable` would publish `5.0.0`. The step runs once
+ * the version is known, before anything is written, tagged or published.
+ * Branches without a major in their name are left to their `range`, if any.
+ */
+export async function verifyRelease(
+  _pluginConfig: unknown,
+  { branch, nextRelease, logger }: MajorGuardContext,
+) {
+  const expected = getBranchMajor(branch.name);
+
+  if (expected === null) {
+    return;
+  }
+
+  if (semver.major(nextRelease.version) !== expected) {
+    throw new MajorMismatchError(branch.name, nextRelease.version, expected);
+  }
+
+  logger.log(
+    `Release ${nextRelease.version} matches the major ${expected} of ${branch.name}`,
+  );
+}
