@@ -71,7 +71,9 @@ Enable/disable features via environment variables:
 
 A branch whose name starts with a major (`4-dev`, `4-beta`, `4-stable`…) only publishes versions of that major. semantic-release bounds neither the main release branch nor the prerelease branches by a range: without the guard, a breaking change merged in one of them would publish the next major (`5.0.0`, `5.0.0-4-dev.1`).
 
-The guard runs in the `verifyRelease` step, once the version is known and before anything is written, tagged or published. A version outside the major of the branch fails the release with `EMAJORMISMATCH`, which `@semantic-release/github` reports in its failure issue. To release the branch again, revert the breaking commit (`git revert`): semantic-release ignores a commit and its revert. A new major goes through its own `N-dev`, `N-beta` and `N-stable` branches.
+The guard runs in the `verifyRelease` step, once the version is known and before anything is written, tagged or published. A version outside the major of the branch fails the release with `EMAJORMISMATCH`, which `@semantic-release/github` reports in its failure issue. When a breaking change bumped the version past the major of the branch, revert it (`git revert`) to release the branch again: semantic-release ignores a commit and its revert. A new major goes through its own `N-dev`, `N-beta` and `N-stable` branches.
+
+The other way round, a branch created for a new major (`5-dev` from `4-stable`) is refused until it receives the breaking change that opens this major: its versions would otherwise stay on the previous one (`4.y.z-5-dev.n`).
 
 Branches without a major in their name (`main`, `develop`, `stable`, `1.x`…) are left to the `range` semantic-release gives them. Set `SEMANTIC_RELEASE_MAJOR_GUARD=false` to turn the guard off.
 

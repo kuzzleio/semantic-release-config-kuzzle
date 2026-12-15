@@ -60,7 +60,7 @@ describe("major guard", () => {
     });
   });
 
-  it("tells how to release the branch again", async () => {
+  it("tells how to release a branch whose version went past its major", async () => {
     const error = await verifyRelease({}, context("4-stable", "5.0.0")).catch(
       (e: MajorMismatchError) => e,
     );
@@ -71,6 +71,26 @@ describe("major guard", () => {
         "",
         "A new major goes through its own branches (`5-dev`, `5-beta`, `5-stable`).",
         "To release 4-stable again, revert the breaking commit (`git revert`) or reword it without the breaking change marker.",
+      ].join("\n"),
+    );
+  });
+
+  it("tells to land the breaking change a new major branch waits for", async () => {
+    const error = await verifyRelease(
+      {},
+      context("5-dev", "4.3.0-5-dev.1"),
+    ).catch((e: MajorMismatchError) => e);
+
+    expect(error).toMatchObject({
+      code: "EMAJORMISMATCH",
+      message:
+        "The release 4.3.0-5-dev.1 cannot be published from the branch 5-dev, which only publishes 5.y.z versions.",
+    });
+    expect((error as MajorMismatchError).details).toBe(
+      [
+        "The commits since the last release contain no breaking change that opens the major 5, so the version stays on the major 4.",
+        "",
+        "Land the breaking change that opens the major 5 on 5-dev first: a `!` after the commit type (`feat!:`) or a `BREAKING CHANGE:` footer.",
       ].join("\n"),
     );
   });

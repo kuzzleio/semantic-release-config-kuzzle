@@ -32,14 +32,40 @@ export class MajorMismatchError extends Error {
     );
     this.name = "SemanticReleaseError";
 
-    const next = expected + 1;
-    this.details = [
-      `The commits since the last release contain a breaking change, which bumps the major to ${semver.major(version)}.`,
-      "",
-      `A new major goes through its own branches (\`${next}-dev\`, \`${next}-beta\`, \`${next}-stable\`).`,
-      `To release ${branch} again, revert the breaking commit (\`git revert\`) or reword it without the breaking change marker.`,
-    ].join("\n");
+    const major = semver.major(version);
+
+    this.details =
+      major > expected
+        ? aboveBranchMajor(branch, major, expected)
+        : belowBranchMajor(branch, major, expected);
   }
+}
+
+/**
+ * A breaking change bumped the version past the major of the branch.
+ */
+function aboveBranchMajor(branch: string, major: number, expected: number) {
+  const next = expected + 1;
+
+  return [
+    `The commits since the last release contain a breaking change, which bumps the major to ${major}.`,
+    "",
+    `A new major goes through its own branches (\`${next}-dev\`, \`${next}-beta\`, \`${next}-stable\`).`,
+    `To release ${branch} again, revert the breaking commit (\`git revert\`) or reword it without the breaking change marker.`,
+  ].join("\n");
+}
+
+/**
+ * The branch opens a major no breaking change has reached yet: a `5-dev` just
+ * created from `4-stable` still computes `4.y.z` versions, which would collide
+ * with the releases of the previous major.
+ */
+function belowBranchMajor(branch: string, major: number, expected: number) {
+  return [
+    `The commits since the last release contain no breaking change that opens the major ${expected}, so the version stays on the major ${major}.`,
+    "",
+    `Land the breaking change that opens the major ${expected} on ${branch} first: a \`!\` after the commit type (\`feat!:\`) or a \`BREAKING CHANGE:\` footer.`,
+  ].join("\n");
 }
 
 /**
@@ -56,8 +82,10 @@ export function getBranchMajor(branchName: string): number | null {
  * `verifyRelease` step: refuses a release whose major differs from the one in
  * the branch name. semantic-release bounds neither the main release branch
  * nor the prerelease branches by a range, so a breaking change merged in
- * `4-dev`, `4-beta` or `4-stable` would publish `5.0.0`. The step runs once
- * the version is known, before anything is written, tagged or published.
+ * `4-dev`, `4-beta` or `4-stable` would publish `5.0.0`. The other way round,
+ * a `5-dev` created before the breaking change that opens its major would
+ * publish `4.y.z-5-dev.n`, beside the releases of the 4.x line. The step runs
+ * once the version is known, before anything is written, tagged or published.
  * Branches without a major in their name are left to their `range`, if any.
  */
 export async function verifyRelease(

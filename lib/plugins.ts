@@ -49,8 +49,10 @@ const plugins: PluginSpec[] = [
 /**
  * Refuses a release whose major differs from the one in the branch name
  * (`lib/major-guard.ts`): `4-stable` only publishes 4.y.z. On by default, as it
- * needs no secret; `SEMANTIC_RELEASE_MAJOR_GUARD=false` turns it off. First,
- * so a refused release stops before the other plugins verify it.
+ * needs no secret; `SEMANTIC_RELEASE_MAJOR_GUARD=false` turns it off.
+ * semantic-release runs the `verifyRelease` step of every plugin and reports
+ * all their errors together (`settleAll`), so the position of the guard does
+ * not change what is refused: first, its verdict only opens the step's log.
  */
 if (process.env.SEMANTIC_RELEASE_MAJOR_GUARD !== "false") {
   plugins.unshift(path.join(__dirname, "major-guard"));
