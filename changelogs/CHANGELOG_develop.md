@@ -1,3 +1,25 @@
+## [2.0.0-develop.1](https://github.com/kuzzleio/semantic-release-config-kuzzle/compare/v1.11.1...v2.0.0-develop.1) (2026-12-15)
+
+### ⚠ BREAKING CHANGES
+
+* **major-guard:** that opens the major 5 lands. The guard refused it, but
+its details spoke of a breaking change bumping the major to 4. Such a
+refusal now asks to land that breaking change first.
+
+semantic-release runs the verifyRelease step of every plugin (settleAll),
+so listing the guard first does not stop the other plugins from
+verifying the release, as the comment claimed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+### Features
+
+* **major-guard:** refuse a release outside the major of its branch ([#32](https://github.com/kuzzleio/semantic-release-config-kuzzle/issues/32)) ([9bb22f8](https://github.com/kuzzleio/semantic-release-config-kuzzle/commit/9bb22f8c6bee84dcb49973bf0746cbf2aff5aded))
+
+### Bug Fixes
+
+* **dependency-notes:** drop vite, lint and deps-dev scopes too ([2e6cdec](https://github.com/kuzzleio/semantic-release-config-kuzzle/commit/2e6cdec2c1e307d510a7d30b13530aee684c8bc4))
+
 ## [1.11.1-develop.1](https://github.com/kuzzleio/semantic-release-config-kuzzle/compare/v1.11.0...v1.11.1-develop.1) (2026-12-03)
 
 ### Bug Fixes
