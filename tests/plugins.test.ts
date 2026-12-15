@@ -56,6 +56,7 @@ describe("plugins", () => {
     const plugins = await loadPlugins();
 
     expect(plugins).toEqual([
+      expect.stringMatching(/[/\\]lib[/\\]major-guard$/),
       [
         "@semantic-release/commit-analyzer",
         {
@@ -154,6 +155,29 @@ describe("plugins", () => {
 
     expect(kourier).toBeGreaterThan(-1);
     expect(kourier).toBeLessThan(names.indexOf("semantic-release-slack-bot"));
+  });
+
+  it("guards the major of the branch first, unless turned off", async () => {
+    const plugins = await loadPlugins({
+      env: {
+        GITHUB_TOKEN: "secret",
+        SEMANTIC_RELEASE_DEPENDENCY_NOTES: "true",
+      },
+    });
+
+    expect(plugins[0]).toMatch(/[/\\]lib[/\\]major-guard$/);
+    expect(plugins.filter((p) => /major-guard$/.test(String(p)))).toHaveLength(
+      1,
+    );
+
+    const disabled = await loadPlugins({
+      env: { SEMANTIC_RELEASE_MAJOR_GUARD: "false" },
+    });
+
+    expect(disabled).not.toContainEqual(expect.stringMatching(/major-guard$/));
+    expect(disabled[0]).toEqual(
+      getPluginConfig(disabled, "@semantic-release/commit-analyzer"),
+    );
   });
 
   it("appends the dependency notes right after the generated notes when opted in", async () => {
