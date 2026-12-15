@@ -1,3 +1,13 @@
+## [1.12.0-develop.1](https://github.com/kuzzleio/semantic-release-config-kuzzle/compare/v1.11.1...v1.12.0-develop.1) (2026-12-15)
+
+### Features
+
+* **major-guard:** refuse a release outside the major of its branch ([a0162d1](https://github.com/kuzzleio/semantic-release-config-kuzzle/commit/a0162d1e913c4ef329c1ae3109592632cd48ad92)), closes [#32](https://github.com/kuzzleio/semantic-release-config-kuzzle/issues/32)
+
+### Bug Fixes
+
+* **dependency-notes:** drop vite, lint and deps-dev scopes too ([2e6cdec](https://github.com/kuzzleio/semantic-release-config-kuzzle/commit/2e6cdec2c1e307d510a7d30b13530aee684c8bc4))
+
 ## [1.11.1-develop.1](https://github.com/kuzzleio/semantic-release-config-kuzzle/compare/v1.11.0...v1.11.1-develop.1) (2026-12-03)
 
 ### Bug Fixes
